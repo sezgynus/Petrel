@@ -11,6 +11,8 @@ AXIS_UNHOMED_COLOR = 0xE507
 AXIS_UNKNOWN_COLOR = 0x7BCF
 # Muted Graphite coral: Klipper disconnected / shutdown.
 KLIPPER_ERROR_COLOR = 0xD987
+# Fill behind the focused header control or preview button (RGB565).
+SELECTED_CONTROL_COLOR = 0x0418
 
 
 def show_icon(lcd, library, icons, x, y):

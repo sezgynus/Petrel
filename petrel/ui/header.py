@@ -1,5 +1,5 @@
 """Existing display methods grouped by responsibility."""
-from petrel.ui.theme import show_icon as show_theme_icon
+from petrel.ui.theme import SELECTED_CONTROL_COLOR, show_icon as show_theme_icon
 from petrel.artwork.resources import ICON_WIFI_POOR, ICON_WIFI_MEDIUM, ICON_WIFI_STRONG, ICON_PROGRESS_TRACK, ICON_PROGRESS_FILL
 from petrel.features.info.system import wifi_signal_level
 import time
@@ -28,7 +28,7 @@ class HeaderMixin:
         if getattr(self, '_header_back_render', None) == state:
             return
         self._header_back_render = state
-        self.lcd.draw_rectangle(1, 0x19E9 if selected else self.lcd.Color_Bg_Blue,
+        self.lcd.draw_rectangle(1, SELECTED_CONTROL_COLOR if selected else self.lcd.Color_Bg_Blue,
                                 4, 3, 27, 26)
         show_theme_icon(self.lcd, self.ICON, self.ICON_Back, 6, 5)
 

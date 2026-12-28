@@ -4,6 +4,7 @@ import time
 from itertools import islice
 from petrel.features.files.thumbnail_cache import ThumbnailCache
 from petrel.features.files.metadata import PreviewDetails, amount, duration, filament_length
+from petrel.ui.theme import SELECTED_CONTROL_COLOR
 
 
 class FilePreviewMixin:
@@ -102,7 +103,7 @@ class FilePreviewMixin:
             x = 20 + index*126
             selected = (self._preview_choice == index
                         and getattr(self, '_notification_focus', None) != self.checkkey)
-            color = self.lcd.Color_Bg_Blue if selected else self.lcd.Color_Bg_Black
+            color = SELECTED_CONTROL_COLOR if selected else self.lcd.Color_Bg_Black
             self.lcd.draw_rectangle(1, color, x, 314, x+106, 356)
             self.lcd.draw_rectangle(0, self.lcd.Color_White, x, 314, x+106, 356)
             self._draw_menu_text(label, x+(106-len(label)*8)//2, 327)

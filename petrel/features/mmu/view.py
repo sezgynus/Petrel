@@ -6,7 +6,7 @@ from petrel.features.mmu.editing import MMUEditingMixin
 from functools import partial as bind_arguments
 
 from petrel.features.mmu.state import MMUState
-from petrel.ui.theme import show_icon as show_theme_icon
+from petrel.ui.theme import SELECTED_CONTROL_COLOR, show_icon as show_theme_icon
 from petrel.artwork.resources import ICON_LIBRARY_ID
 
 class MMUViewMixin(MMUOverviewMixin, MMUEditingMixin):
@@ -332,7 +332,7 @@ class MMUViewMixin(MMUOverviewMixin, MMUEditingMixin):
         back_selected = self._mmu_selection == 0 and getattr(self, '_notification_focus', None) != self.checkkey
         if self._mmu_render.get('back') != back_selected:
             self._mmu_render['back'] = back_selected
-            self.lcd.draw_rectangle(1, 0x19E9 if back_selected else 0x2966,
+            self.lcd.draw_rectangle(1, SELECTED_CONTROL_COLOR if back_selected else 0x2966,
                                     4, 3, 27, 26)
             show_theme_icon(self.lcd, ICON_LIBRARY_ID, self.ICON_Back, 6, 5)
         title = self.MMU_TITLES[page]
