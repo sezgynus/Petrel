@@ -9,7 +9,7 @@ from petrel.artwork.resources import (
 from petrel.features.notifications.store import Retention
 from petrel.hardware.dwin.driver import T5UIC1Display
 from petrel.ui.header import NOTIFICATION_LEFT, NOTIFICATION_RIGHT
-from petrel.ui.theme import show_icon
+from petrel.ui.theme import SELECTED_CONTROL_COLOR, show_icon
 
 
 class NotificationsViewMixin:
@@ -121,7 +121,7 @@ class NotificationsViewMixin:
                 self._draw_notification_focus_change()
             return True
         # The badge overlaps the bell, so repaint both layers when the count changes.
-        self.lcd.draw_rectangle(1, 0x19E9 if selected else self.lcd.Color_Bg_Blue,
+        self.lcd.draw_rectangle(1, SELECTED_CONTROL_COLOR if selected else self.lcd.Color_Bg_Blue,
                                 NOTIFICATION_LEFT, 2, NOTIFICATION_RIGHT, 27)
         show_icon(self.lcd, self.ICON, ICON_NOTIFICATION_BELL, NOTIFICATION_LEFT, 8)
         badge_x = NOTIFICATION_RIGHT - 13
