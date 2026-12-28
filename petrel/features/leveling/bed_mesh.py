@@ -98,7 +98,9 @@ class BedMeshSession:
         self.phase, self.message = phase, message
         if phase == 'measuring' or dispatch_guard is not None:
             guard = dispatch_guard or motion_dispatch_guard(self.printer, owner='bed_mesh')
-            self.pending = self.printer.subscription.request(method, params, guard=guard)
+            # Large meshes outlast the default script deadline; match the session limit.
+            options = {'request_timeout': self.TIMEOUT} if phase == 'measuring' else {}
+            self.pending = self.printer.subscription.request(method, params, guard=guard, **options)
         else:
             self.pending = self.printer.subscription.request(method, params)
         self.revision += 1
