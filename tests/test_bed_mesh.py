@@ -49,7 +49,8 @@ class MeshTests(unittest.TestCase):
             self.assertIsNone(session.mesh)
             self.assertEqual(session.profile_name, 'lcd_mesh_2')
             p.subscription.request.assert_called_with('printer.gcode.script',
-                {'script': 'BED_MESH_CALIBRATE PROFILE=lcd_mesh_2 ADAPTIVE=0'}, guard=ANY)
+                {'script': 'BED_MESH_CALIBRATE PROFILE=lcd_mesh_2 ADAPTIVE=0'}, guard=ANY,
+                request_timeout=BedMeshSession.TIMEOUT)
             session.update()
             self.assertEqual(session.phase, 'measuring')
             self.complete(session)
@@ -220,6 +221,27 @@ class MeshTests(unittest.TestCase):
                 p.connection_error = 'restarting';session.update()
                 self.assertEqual(session.phase,'interrupted')
                 self.assertIn('check after restart',session.message)
+
+    def test_only_measuring_extends_request_timeout_to_session_limit(self):
+        p, session = self.make()
+        session.start()
+        measuring = p.subscription.request.call_args
+        self.assertIn('BED_MESH_CALIBRATE', measuring.args[1]['script'])
+        self.assertEqual(measuring.kwargs['request_timeout'], 900)
+        self.complete(session)
+        session.save()
+        result = payload(session.profile_name)
+        profile = result['status']['bed_mesh']['profiles'][session.profile_name]
+        points = '\n'.join(','.join(str(z) for z in row) for row in profile['points'])
+        fields = dict(profile['mesh_params'], version='1', points=points)
+        result['status']['configfile'] = dict(save_config_pending=True,
+            save_config_pending_items={'bed_mesh ' + session.profile_name: fields})
+        session.pending.set_result(result)
+        session.update()
+        self.assertEqual(session.phase, 'saving')
+        self.assertEqual(p.subscription.request.call_args.args[1], {'script': 'SAVE_CONFIG'})
+        for request in p.subscription.request.call_args_list[1:]:
+            self.assertNotIn('request_timeout', request.kwargs)
 
     def test_round_layout_and_string_config(self):
         source=data();source['settings']['bed_mesh']=dict(mesh_radius=100,mesh_origin='110,120',round_probe_count=5)
